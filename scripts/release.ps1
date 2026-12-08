@@ -103,7 +103,10 @@ if ($Publish) {
     Write-Host "[5/5] GitHub 릴리스 $tag 게시…" -ForegroundColor Yellow
     $manual = Join-Path $env:TEMP 'MeetScribe-manual-ko.html'
     Copy-Item (Join-Path $root 'docs\사용법.html') $manual -Force
-    gh release create $tag $setup $latestPath "$manual#사용 설명서(한국어)" --repo $repo --title "MeetScribe $tag" --notes $Notes
+    # 노트는 파일로 넘긴다 — PowerShell 5.1 은 따옴표·줄바꿈이 든 인자를 쪼개 gh 가 오인한다.
+    $notesFile = Join-Path $env:TEMP "meetscribe-$tag-notes.md"
+    [IO.File]::WriteAllText($notesFile, $Notes, [Text.UTF8Encoding]::new($false))
+    gh release create $tag $setup $latestPath "$manual#Manual (Korean)" --repo $repo --target main --title "MeetScribe $tag" --notes-file $notesFile
     if ($LASTEXITCODE -ne 0) { throw "gh release create 실패" }
     Write-Host "게시 완료: https://github.com/$repo/releases/tag/$tag" -ForegroundColor Cyan
 } else {
