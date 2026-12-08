@@ -134,10 +134,15 @@ export interface ProgressEvent {
  * POST /jobs 요청 바디. 파일은 같은 PC이므로 경로만 전달(업로드 X). schemas.TranscribeRequest
  * language/model은 백엔드 기본값(ko / large-v3)이 있으므로 선택 필드로 둔다.
  */
+/** 음성 인식 엔진. schemas.TranscribeRequest.engine (Literal["whisper","cohere"]) */
+export type SttEngine = "whisper" | "cohere";
+
 export interface TranscribeRequest {
   audio_path: string;
   language?: string;
   model?: string;
+  /** 생략 시 서버 기본값(AppConfig.stt_engine, 보통 whisper) */
+  engine?: SttEngine | null;
   min_speakers?: number | null;
   max_speakers?: number | null;
 }

@@ -4,4 +4,4 @@
 데이터 계약은 :mod:`meetscribe.schemas`, 런타임 설정은 :mod:`meetscribe.config`.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

@@ -6,7 +6,7 @@
 # ⚠️ 빌드 검증 불가(이 PC에 Rust/Tauri 툴체인 미설치) → 구조·의존성 스키마 정확성까지만.
 [package]
 name = "meetscribe"
-version = "0.1.0"
+version = "0.2.0"
 description = "MeetScribe - 완전 로컬 화자분리 회의록 데스크탑 앱"
 authors = ["MeetScribe"]
 edition = "2021"
@@ -34,6 +34,8 @@ reqwest = { version = "0.12", features = ["blocking"] }
 # 사이드카 핸들/상태 공유 시 직렬화에 사용(필요 최소).
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+tauri-plugin-updater = "2"
+tauri-plugin-process = "2"
 
 # 릴리스 번들 크기 축소(설치 파일 경량화 — 설계서 §7).
 [profile.release]

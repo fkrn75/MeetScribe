@@ -1,6 +1,6 @@
 {
   "name": "meetscribe",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "회의 녹음 파일을 화자별로 분리된 회의록으로 변환하는 완전 로컬 데스크탑 앱 (프론트엔드)",
   "private": true,
   "type": "module",
@@ -13,11 +13,13 @@
   },
   "dependencies": {
     "@tauri-apps/api": "^2.0.0",
-    "@tauri-apps/plugin-dialog": "^2.0.0"
+    "@tauri-apps/plugin-dialog": "~2.9.0",
+    "@tauri-apps/plugin-process": "^2.4.0",
+    "@tauri-apps/plugin-updater": "^2.14.1"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^4.0.0",
-    "@tauri-apps/cli": "^2.0.0",
+    "@tauri-apps/cli": "~2.13.0",
     "@tsconfig/svelte": "^5.0.4",
     "svelte": "^5.0.0",
     "svelte-check": "^4.0.0",

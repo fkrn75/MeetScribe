@@ -1,4 +1,4 @@
-# MeetScribe 동결 사이드카 → Tauri 번들 배치 스크립트
+﻿# MeetScribe 동결 사이드카 → Tauri 번들 배치 스크립트
 # ─────────────────────────────────────────────────────────────
 # PyInstaller onedir 산출(sidecar/dist/meetscribe-sidecar/)을 Tauri 번들 위치로 옮긴다:
 #   - 메인 exe   → src-tauri/binaries/meetscribe-sidecar-<target-triple>.exe  (externalBin 규칙)

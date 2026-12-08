@@ -28,7 +28,13 @@
     transcript,
     type JobState,
   } from "./lib/stores";
-  import type { ProgressEvent, RuntimeState, SystemInfo, TranscribeRequest } from "./lib/types";
+  import type {
+    ProgressEvent,
+    RuntimeState,
+    SttEngine,
+    SystemInfo,
+    TranscribeRequest,
+  } from "./lib/types";
 
   import Dropzone from "./lib/components/Dropzone.svelte";
   import Hero from "./lib/components/Hero.svelte";
@@ -36,6 +42,7 @@
   import TranscriptView from "./lib/components/TranscriptView.svelte";
   import SpeakerPanel from "./lib/components/SpeakerPanel.svelte";
   import Toolbar from "./lib/components/Toolbar.svelte";
+  import UpdateBanner from "./lib/components/UpdateBanner.svelte";
 
   // 화면 단계.
   type View = "idle" | "processing" | "done" | "error";
@@ -50,6 +57,13 @@
   // 예상 참석자 수(선택). 입력하면 화자 분리에 "정확히 N명"으로 힌트를 준다(min=max=N).
   // 비우면 pyannote 가 자동 감지. 회의는 인원이 명확한 경우가 많아 정확도를 크게 끌어올린다.
   let expectedSpeakers = $state<number | null>(null);
+  // 음성 인식 엔진. 마지막 선택을 기억한다(localStorage). 화자분리는 엔진과 무관하게 동일.
+  let engine = $state<SttEngine>(
+    (localStorage.getItem("meetscribe.engine") as SttEngine | null) ?? "whisper",
+  );
+  $effect(() => {
+    localStorage.setItem("meetscribe.engine", engine);
+  });
   // 취소 진행 플래그.
   let cancelling = $state(false);
   // 시스템 정보(GPU/ffmpeg 경고 배너용).
@@ -142,7 +156,7 @@
 
     try {
       // 참석자 수를 알면 화자 분리 정확도를 위해 정확히 그 수로 고정한다(min=max=N).
-      const req: TranscribeRequest = { audio_path: path };
+      const req: TranscribeRequest = { audio_path: path, engine };
       if (expectedSpeakers && expectedSpeakers > 0) {
         req.min_speakers = expectedSpeakers;
         req.max_speakers = expectedSpeakers;
@@ -307,6 +321,9 @@
     {/if}
   </header>
 
+  <!-- 자동 업데이트 배너(새 버전 백그라운드 다운로드 → 재시작 버튼). 변환 중에는 설치 버튼 잠금. -->
+  <UpdateBanner busy={view === "processing"} />
+
   <!-- 시스템 경고 배너(ffmpeg/CUDA/HF 토큰) -->
   {#if system}
     {#if !system.ffmpeg_available}
@@ -338,6 +355,20 @@
               placeholder="자동"
             />
             <span class="opt-hint">알면 입력하세요 — 화자 분리가 더 정확해집니다 (비우면 자동 감지)</span>
+          </div>
+          <div class="opt">
+            <label class="opt-label" for="engine">음성 인식 엔진</label>
+            <select id="engine" class="opt-input opt-select" bind:value={engine}>
+              <option value="whisper">Whisper large-v3 (기본)</option>
+              <option value="cohere">Cohere Transcribe 2.0 (빠름)</option>
+            </select>
+            <span class="opt-hint">
+              {#if engine === "cohere"}
+                약 5배 빠르고 말 그대로 받아 적습니다. 첫 사용 시 모델 약 4GB를 내려받습니다.
+              {:else}
+                오래 검증된 기본 엔진입니다.
+              {/if}
+            </span>
           </div>
         </div>
       </div>
@@ -531,6 +562,9 @@
     background: #141a22;
     color: var(--text, #e6e9ef);
     font-size: 14px;
+  }
+  .opt-select {
+    width: auto;
   }
   .opt-input:focus {
     outline: none;

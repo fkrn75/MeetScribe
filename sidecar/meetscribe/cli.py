@@ -51,6 +51,8 @@ def main(argv: list[str] | None = None) -> int:
         cfg.language = args.language
     if args.model:
         cfg.model = args.model
+    if args.engine:
+        cfg.stt_engine = args.engine
 
     out_path = Path(args.srt) if args.srt else src.with_suffix(".srt")
 
@@ -95,6 +97,8 @@ def _parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--srt", help="출력 SRT 경로(생략 시 입력명.srt)")
     parser.add_argument("--language", help="강제 언어 코드(기본 ko, 빈값이면 자동감지)")
     parser.add_argument("--model", help="Whisper 모델(기본 large-v3)")
+    parser.add_argument("--engine", choices=["whisper", "cohere"], default=None,
+                        help="음성 인식 엔진(기본 whisper, cohere=Cohere Transcribe 2.0·약 5배 빠름)")
     parser.add_argument("--min-speakers", type=int, default=None, dest="min_speakers",
                         help="최소 화자 수 힌트")
     parser.add_argument("--max-speakers", type=int, default=None, dest="max_speakers",

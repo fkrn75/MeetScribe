@@ -51,6 +51,13 @@ class AppConfig:
 
     model: str = "large-v3"
     language: str = "ko"
+
+    # 음성 인식 엔진: "whisper"(faster-whisper large-v3, 기본) | "cohere"(Cohere Transcribe 2.0).
+    # cohere 는 약 5배 빠르고 단어 시각을 직접 내지만 14개 언어만 지원(한국어 포함).
+    # 화자분리(pyannote)는 엔진과 무관하게 동일. 환경변수 MEETSCRIBE_STT_ENGINE 로 기본값 변경.
+    stt_engine: str = field(
+        default_factory=lambda: (os.environ.get("MEETSCRIBE_STT_ENGINE") or "whisper").lower()
+    )
     device: Device = field(default_factory=detect_device)
 
     # 8GB VRAM: float16 기본. OOM 시 INT8_FLOAT16 → batch_size 하향 순으로 완화.

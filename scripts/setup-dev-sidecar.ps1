@@ -1,4 +1,4 @@
-# MeetScribe 개발용 사이드카 바이너리 배치 스크립트
+﻿# MeetScribe 개발용 사이드카 바이너리 배치 스크립트
 # ─────────────────────────────────────────────────────────────
 # 배경: src-tauri/tauri.conf.json 의 externalBin 은
 #   binaries/meetscribe-sidecar-<target-triple>.exe 를 spawn 한다.

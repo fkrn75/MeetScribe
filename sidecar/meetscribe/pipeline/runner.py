@@ -50,6 +50,7 @@ diarize_mod = importlib.import_module("meetscribe.pipeline.diarize")
 merge_mod = importlib.import_module("meetscribe.pipeline.merge")
 preprocess_mod = importlib.import_module("meetscribe.pipeline.preprocess")
 transcribe_mod = importlib.import_module("meetscribe.pipeline.transcribe")
+transcribe_cohere_mod = importlib.import_module("meetscribe.pipeline.transcribe_cohere")
 from ._diarize_worker import (
     ERROR_PREFIX,
     PROGRESS_PREFIX,
@@ -183,8 +184,11 @@ def _stage_transcribe(
         logger.info("STT 체크포인트 재사용: %s", ckpt)
         return cached.segments, cached.language
 
+    # 엔진 선택: cohere 면 Cohere Transcribe 2.0(단어 시각 포함), 그 외는 faster-whisper.
+    engine = transcribe_cohere_mod if cfg.stt_engine == "cohere" else transcribe_mod
+    logger.info("음성 인식 엔진: %s", cfg.stt_engine)
     try:
-        segments, language = transcribe_mod.transcribe(wav_path, cfg, progress, should_cancel)
+        segments, language = engine.transcribe(wav_path, cfg, progress, should_cancel)
     finally:
         # ④ 단계 종료 후 GPU 메모리 회수(sequential_load 시 다음 단계 적재 공간 확보).
         _release_memory(cfg)

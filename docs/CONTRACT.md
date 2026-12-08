@@ -23,7 +23,8 @@ MeetScribe/
 │   │   ├── pipeline/      ── T1(pipeline)
 │   │   │   ├── __init__.py
 │   │   │   ├── preprocess.py   # F2 ffmpeg → 16kHz mono WAV
-│   │   │   ├── transcribe.py   # F3 faster-whisper STT
+│   │   │   ├── transcribe.py   # F3 faster-whisper STT (기본 엔진)
+│   │   │   ├── transcribe_cohere.py  # F3 선택 엔진 Cohere Transcribe 2.0 (단어 시각 포함)
 │   │   │   ├── align.py        # F5 wav2vec2(ko) 단어 정렬
 │   │   │   ├── diarize.py      # F4 pyannote 화자분리 (청크 단위)
 │   │   │   ├── merge.py        # F5 화자↔단어 병합
@@ -76,10 +77,18 @@ def to_wav(src_path: str, dst_path: str | None = None) -> str: ...   # 16kHz mon
 def transcribe(wav_path: str, cfg: AppConfig, progress: ProgressCb | None = None) -> tuple[list[Segment], str]: ...
 #   faster-whisper, VAD, condition_on_previous_text=False. 반환: (segments, language)
 
+# transcribe_cohere.py — cfg.stt_engine == "cohere" 일 때 runner 가 transcribe.py 대신 호출(시그니처 동일)
+#   Cohere Transcribe 2.0(transformers, 14개 언어). 5분 창(조용한 지점 절단) 처리.
+#   반환 segments 는 words 가 **이미 채워짐**. 창 정렬 실패 시 30초 하위 창 재인식,
+#   그래도 실패한 구간만 words=[] 로 남김(텍스트는 절대 버리지 않음).
+#   엔진 선택: TranscribeRequest.engine("whisper"|"cohere", None=서버 기본) / CLI --engine /
+#   환경변수 MEETSCRIBE_STT_ENGINE. 화자분리·병합은 엔진과 무관하게 동일.
+
 # align.py
 def align(segments: list[Segment], wav_path: str, language: str, cfg: AppConfig,
           progress: ProgressCb | None = None) -> list[Segment]: ...
 #   whisperx 한국어 wav2vec2 정렬. 실패 시 입력 segments 그대로 반환(graceful degrade) + 경고 로그.
+#   words 가 이미 있는 세그먼트(Cohere 산출)는 건너뛰고 빈 것만 정렬 → 전부 있으면 모델 로드 생략.
 
 # diarize.py
 def diarize(wav_path: str, cfg: AppConfig, min_speakers: int | None = None,

@@ -158,12 +158,29 @@ fn show_main(app: &tauri::AppHandle) {
     }
 }
 
+/// 프론트가 업데이트 설치 직전에 호출 — 사이드카를 먼저 종료한다.
+///
+/// Windows 업데이터는 설치 프로그램을 띄운 뒤 `std::process::exit(0)` 로 바로 끝나므로
+/// RunEvent::Exit 정리 경로를 타지 않는다. 사이드카가 살아 있으면 설치 프로그램이
+/// `meetscribe-sidecar.exe`·`_internal` 파일을 덮어쓰지 못해 업데이트가 실패한다.
+/// 그래서 설치 전에 명시적으로 kill 하고, 파일 잠금이 풀릴 시간을 잠깐 준다.
+#[tauri::command]
+fn stop_sidecar(state: State<SidecarProcess>) {
+    state.kill();
+    std::thread::sleep(Duration::from_millis(800));
+}
+
 fn main() {
     tauri::Builder::default()
         // 사이드카 spawn/kill에 필요한 shell 플러그인.
         .plugin(tauri_plugin_shell::init())
         // 프론트의 파일 열기/저장 다이얼로그(@tauri-apps/plugin-dialog) 지원.
         .plugin(tauri_plugin_dialog::init())
+        // 자동 업데이트(GitHub Releases 의 latest.json 확인·서명 검증·설치).
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        // 업데이트 후 재시작(relaunch)용.
+        .plugin(tauri_plugin_process::init())
+        .invoke_handler(tauri::generate_handler![stop_sidecar])
         // 사이드카 핸들 공유 상태 등록.
         .manage(SidecarProcess::default())
         .setup(|app| {

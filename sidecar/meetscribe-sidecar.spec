@@ -91,6 +91,14 @@ hiddenimports += [
     'opentelemetry.sdk.metrics.export',
     'opentelemetry.exporter.otlp.proto.http.metric_exporter',
 ]
+# Cohere Transcribe 2.0 엔진: transformers 는 위 collect_all 로 이미 수집되지만, Auto 클래스가
+# 모델 모듈을 문자열로 동적 import 하므로 해당 모델 패키지를 명시적으로 끌어온다.
+hiddenimports += collect_submodules('transformers.models.cohere_asr_v2')
+# transformers 5.x 는 모델 로드 시 use_kernels=False 여도 `kernels` 패키지를 import 하고,
+# kernels 는 import 시점에 _internals/python_depends.json 을 읽는다. 데이터 파일이 빠지면
+# "Cannot load dependency data" 로 Cohere 엔진이 실패(동결본에서만 재현) → 통째로 수집.
+tmp_ret = collect_all('kernels')
+datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
 
 a = Analysis(
     ['entry.py'],

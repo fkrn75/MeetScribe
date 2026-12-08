@@ -329,4 +329,7 @@ class JobManager:
             cfg.model = req.model
         if req.language:
             cfg.language = req.language
+        if req.engine:
+            # 값 검증은 schemas 의 Literal 이 요청 단계(422)에서 이미 수행.
+            cfg.stt_engine = req.engine
         return cfg

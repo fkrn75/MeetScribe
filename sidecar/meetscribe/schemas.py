@@ -8,7 +8,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -127,6 +127,8 @@ class TranscribeRequest(BaseModel):
     audio_path: str
     language: str = "ko"
     model: str = "large-v3"
+    # 음성 인식 엔진 "whisper" | "cohere". None 이면 서버 설정(AppConfig.stt_engine) 사용.
+    engine: Optional[Literal["whisper", "cohere"]] = None
     min_speakers: Optional[int] = None
     max_speakers: Optional[int] = None
 

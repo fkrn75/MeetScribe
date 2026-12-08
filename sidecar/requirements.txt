@@ -21,7 +21,14 @@ sse-starlette>=2.0,<3.0          # SSE 헬퍼(현재 표준 StreamingResponse �
 #    (torch 2.8 / torchaudio 2.8 은 위 명령으로 충족. 실측: whisperx 3.7.9 가 torch 2.8 로 resolve)
 whisperx>=3.1,<4.0             # faster-whisper + wav2vec2 정렬 통합 (실측 3.7.9)
 faster-whisper>=1.0,<2.0       # whisperx 가 내부 사용(명시 핀, 실측 1.2.1)
-pyannote.audio>=3.1,<4.0       # 화자분리 (gated, HF 토큰 필요, 실측 3.4.0)
+pyannote.audio>=4.0,<5.0       # 화자분리 community-1 (gated, HF 토큰 필요, 실측 4.0.4)
+
+# ── 선택 엔진: Cohere Transcribe 2.0 (pipeline/transcribe_cohere.py) ──
+# 모델 코드가 아직 transformers 정식 릴리스에 없어 검증된 커밋으로 고정한다(5.28.0.dev0).
+# 이 버전으로 올리면 huggingface-hub 가 2.x 로 함께 올라간다. Whisper 경로(whisperx 정렬·
+# pyannote)는 이 조합에서 이전과 글자 단위로 동일한 결과를 냄을 확인함(2026-12-08).
+# 정식 릴리스(5.28 이상)가 나오면 일반 버전 핀으로 교체할 것.
+transformers @ git+https://github.com/huggingface/transformers@4001bfd0a7a2bb1412308739784b617d325b798e
 
 # ── 내보내기 ─────────────────────────────────────────────────
 python-docx>=1.1,<2.0          # DOCX 회의록(exporters/docx_.py 에서 lazy import)

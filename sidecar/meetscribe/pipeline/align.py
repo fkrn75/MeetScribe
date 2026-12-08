@@ -45,6 +45,20 @@ def align(
     if not segments:
         return segments
 
+    # 이미 단어 시각이 있는 세그먼트(Cohere 엔진 산출)는 그대로 두고, 없는 것만 정렬한다.
+    # Whisper 엔진은 words 가 항상 비어 있으므로 기존과 동일하게 전부 정렬된다.
+    done = [s for s in segments if s.words]
+    todo = [s for s in segments if not s.words]
+    if not todo:
+        if progress:
+            progress(JobStage.ALIGN, 1.0, "단어 시각 이미 있음(정렬 생략)")
+        return segments
+    if done:
+        logger.info("단어 정렬: %d개는 기존 시각 사용, %d개만 wav2vec2 정렬", len(done), len(todo))
+        aligned_todo = align(todo, wav_path, language, cfg, progress, should_cancel)
+        # 정렬 결과 세그먼트 수가 바뀔 수 있으므로 시간순으로 다시 합친다.
+        return sorted(done + aligned_todo, key=lambda s: (s.start, s.end))
+
     if progress:
         progress(JobStage.ALIGN, 0.0, "단어 정렬 시작")
 

@@ -11,7 +11,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "meetscribe"
-version = "0.1.0"
+version = "0.2.0"
 description = "로컬 화자분리 회의록 처리 엔진(사이드카)"
 # readme 는 PyPI long_description 용이지만, PEP 517 빌드 격리가 sidecar 밖
 # ../README.md 접근을 차단해 editable 설치가 깨진다. 배포는 PyInstaller 라 불필요 → 제거.
